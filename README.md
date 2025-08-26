@@ -52,7 +52,7 @@ Then open [http://localhost:4200](http://localhost:4200) in your browser.
 
 ## 📸 Screenshots
 
-*Add your screenshots here (like the ones you shared).*
+![Dashboard](assets/screenshots/WorkFlowManager-dashboard.png)
 
 ## 📈 Future Enhancements
 
