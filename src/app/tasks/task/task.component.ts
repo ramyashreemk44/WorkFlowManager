@@ -1,20 +1,26 @@
-import { Component, inject, Input } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 
-import {type Task } from './task.model';
+import { type Task } from './task.model';
 import { TasksService } from '../tasks.service';
+
 @Component({
   selector: 'app-task',
-  standalone:false,
   templateUrl: './task.component.html',
-  styleUrl: './task.component.css'
+  styleUrl: './task.component.css',
 })
 export class TaskComponent {
-  @Input({required:true}) task!: Task;
+  task = input.required<Task>();
+  private tasksService = inject(TasksService);
+  private router = inject(Router);
+  private activatedRoute = inject(ActivatedRoute);
 
-  private taskService=inject(TasksService)
-
-  onCompleteTask(){
-    this.taskService.removeTask(this.task.id)
+  onComplete() {
+    this.tasksService.removeTask(this.task().id);
+    this.router.navigate(['./'], {
+      relativeTo: this.activatedRoute,
+      onSameUrlNavigation: 'reload',
+      queryParamsHandling: 'preserve',
+    });
   }
-
 }

@@ -1,33 +1,45 @@
-import { Component, EventEmitter, inject, Input, Output } from '@angular/core';
+import { Component, inject, input, signal } from '@angular/core';
+import { CanDeactivateFn, Router } from '@angular/router';
 
 import { TasksService } from '../tasks.service';
 
 @Component({
   selector: 'app-new-task',
-  standalone: false,
   templateUrl: './new-task.component.html',
-  styleUrl: './new-task.component.css'
+  styleUrl: './new-task.component.css',
 })
 export class NewTaskComponent {
-  @Input({required:true}) userId!: string;
-  @Output() close=new EventEmitter<void>()
-  private tasksService=inject(TasksService);
+  userId = input.required<string>();
+  enteredTitle = signal('');
+  enteredSummary = signal('');
+  enteredDate = signal('');
+  submitted = false;
+  private tasksService = inject(TasksService);
+  private router = inject(Router);
 
-  enteredTitle='';
-  enteredSummary='';
-  enteredDate='';
+  onSubmit() {
+    this.tasksService.addTask(
+      {
+        title: this.enteredTitle(),
+        summary: this.enteredSummary(),
+        date: this.enteredDate(),
+      },
+      this.userId()
+    );
+    this.submitted = true;
 
-  onCancel(){
-    this.close.emit()
+    this.router.navigate(['/users', this.userId(), 'tasks'], {
+      replaceUrl: true,
+    });
   }
+}
 
-  onSubmit(){
-    this.tasksService.addTask({
-      title:this.enteredTitle,
-      summary: this.enteredSummary,
-      date:this.enteredDate
-    }, this.userId);
-    this.close.emit();
+export const canLeaveEditPage: CanDeactivateFn<NewTaskComponent> = (component) => {
+  if (component.submitted) {
+    return true;
   }
-
+  if (component.enteredTitle() || component.enteredDate() || component.enteredSummary()) {
+    return window.confirm('Do you really want to leave? You will lose the entered data.')
+  }
+  return true;
 }
